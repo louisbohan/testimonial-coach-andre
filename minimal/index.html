@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="color-scheme" content="light dark"/>
 <link rel="icon" href="data:,">
-<title>Share your story — Coach Andre</title>
+<title>Share your story — Coach Angel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -83,7 +83,7 @@ footer p{margin:6px 0 0}
 <div class="wrap">
 
   <header>
-    <p class="name">Coach Andre · San Francisco → Reno</p>
+    <p class="name">Coach Angel · San Francisco → Reno</p>
     <h1>Share what <em>changed</em> for you.</h1>
     <p class="sub">Two questions, 60–90 seconds. Audio or written — whatever's easier.</p>
     <div class="photo"><img src="hero.jpg" alt="Training session" width="1920" height="1280"></div>
@@ -91,18 +91,16 @@ footer p{margin:6px 0 0}
 
   <section>
     <h2>The two questions</h2>
-    <p class="lede">Talk like you'd tell a friend. Specific beats polished.</p>
+    <p class="lede">Be specific. Specific beats polished.</p>
     <label>1 — Where were you before we started? <span>Your status, in your own words.</span></label>
     <textarea id="q1" placeholder="Before I started, I was…"></textarea>
     <label>2 — What's different now?</label>
     <textarea id="q2" placeholder="Now I can…"></textarea>
-    <label for="extraLine">One line you'd tell a friend? <span>(optional)</span></label>
-    <input type="text" id="extraLine" placeholder="e.g. I came for my knee. I stayed for everything else.">
   </section>
 
   <section>
-    <h2>Your voice</h2>
-    <p class="lede">Record here, or upload a clip from your phone.</p>
+    <h2>Tell us your story</h2>
+    <p class="lede">Tap record and talk — a minute is plenty.</p>
     <div class="rec">
       <div class="rec-head">
         <strong id="recLabel">Not recording</strong>
@@ -113,7 +111,6 @@ footer p{margin:6px 0 0}
         <button class="btn" id="btnStop" disabled>■ Stop</button>
       </div>
       <audio id="playback" controls playsinline style="display:none"></audio>
-      <p class="hint">Already have one? <label for="uploadClip" class="linkish">Upload a clip</label><input type="file" id="uploadClip" accept="audio/*,video/*"> <span id="clipName" style="color:var(--muted)"></span></p>
       <p class="status" id="recStatus"></p>
     </div>
   </section>
@@ -134,10 +131,9 @@ footer p{margin:6px 0 0}
   </section>
 
   <section>
-    <button class="btn btn-main btn-wide" id="btnSubmit">Send it to Coach Andre</button>
+    <button class="btn btn-main btn-wide" id="btnSubmit">Send it to Coach Angel</button>
     <div class="row" style="margin-top:10px">
-      <button class="btn" id="btnCopy">Copy my words</button>
-      <a class="btn" id="btnText">Text instead</a>
+      <a class="btn" id="btnText">Text him instead</a>
     </div>
     <p class="status" id="submitStatus" role="status" aria-live="polite"></p>
   </section>
@@ -197,13 +193,6 @@ footer p{margin:6px 0 0}
     if(stream){ stream.getTracks().forEach(function(t){ t.stop(); }); stream = null; }
   });
 
-  $('uploadClip').addEventListener('change', function(e){
-    var f = e.target.files[0]; if(!f) return;
-    uploaded = f; blob = f; kind = 'upload';
-    var pb = $('playback'); pb.src = URL.createObjectURL(f); pb.style.display='block';
-    $('clipName').textContent = '— ' + f.name;
-    setStatus('recStatus','Clip attached. Preview above, then send.');
-  });
 
   // ---- Photo ----
   var photo = null;
@@ -222,14 +211,13 @@ footer p{margin:6px 0 0}
   function testimonialText(){
     var name = $('clientName').value.trim() || '(no name given)';
     var ctx  = $('clientContext').value.trim();
-    var q1 = $('q1').value.trim(), q2 = $('q2').value.trim(), extra = $('extraLine').value.trim();
+    var q1 = $('q1').value.trim(), q2 = $('q2').value.trim();
     var lines = ['TESTIMONIAL','Name: '+name];
     if(ctx) lines.push('Context: '+ctx);
     lines.push('Consent: '+permValue);
     lines.push('Format: '+(kind || 'written'));
     if(photo) lines.push('Photo: '+photo.name);
     lines.push('', '1) Before training:', q1 || '(in recording)', '', '2) What\u2019s different now:', q2 || '(in recording)');
-    if(extra) lines.push('', 'One liner: '+extra);
     lines.push('', 'Date: '+new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}));
     return lines.join('\n');
   }
@@ -239,19 +227,6 @@ footer p{margin:6px 0 0}
     setTimeout(function(){ setStatus('submitStatus',''); }, 4000);
   }
 
-  $('btnCopy').addEventListener('click', function(){
-    var t = testimonialText();
-    function done(){ toast('Copied — paste into a text or email.'); }
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(t).then(done).catch(function(){ fallback(); });
-    } else fallback();
-    function fallback(){
-      var ta = document.createElement('textarea'); ta.value = t; ta.style.position='fixed'; ta.style.opacity='0';
-      document.body.appendChild(ta); ta.select();
-      try{ document.execCommand('copy'); done(); }catch(e){ toast('Copy failed — select the text and copy manually.', true); }
-      document.body.removeChild(ta);
-    }
-  });
 
   function uploadOne(file, filename){
     var fd = new FormData();
@@ -313,7 +288,6 @@ footer p{margin:6px 0 0}
     data.append('context', $('clientContext').value.trim());
     data.append('q1', $('q1').value.trim());
     data.append('q2', $('q2').value.trim());
-    data.append('oneLiner', $('extraLine').value.trim());
     data.append('consent', permValue);
     data.append('format', kind || 'written');
     data.append('summary', testimonialText());
@@ -353,14 +327,14 @@ footer p{margin:6px 0 0}
         btn.textContent = 'Sent ✓';
         var gotMedia = !!(mediaUrl.recording || mediaUrl.photo);
         setStatus('submitStatus', gotMedia
-          ? 'Thank you. Andre has ' + (mediaUrl.recording && mediaUrl.photo ? 'your words, your recording, and your photo.' : (mediaUrl.recording ? 'your words and your recording.' : 'your words and your photo.'))
+          ? 'Thank you. Angel has ' + (mediaUrl.recording && mediaUrl.photo ? 'your words, your recording, and your photo.' : (mediaUrl.recording ? 'your words and your recording.' : 'your words and your photo.'))
           : ((blob || photo)
-              ? 'Thank you. Andre has your words. Your ' + (blob && photo ? 'recording and photo' : (blob ? 'recording' : 'photo')) + ' saved to your device - text it to 415-215-1088 to send it along.'
-              : 'Thank you. Andre has it.'));
+              ? 'Thank you. Angel has your words. Your ' + (blob && photo ? 'recording and photo' : (blob ? 'recording' : 'photo')) + ' saved to your device - text it to 415-215-1088 to send it along.'
+              : 'Thank you. Angel has it.'));
       })
       .catch(function(err){
-        btn.disabled = false; btn.textContent = 'Send it to Coach Andre';
-        setStatus('submitStatus','Send failed ('+err.message+'). Try “Copy my words” or “Text instead”.', true);
+        btn.disabled = false; btn.textContent = 'Send it to Coach Angel';
+        setStatus('submitStatus','Send failed ('+err.message+'). Try “Text him instead”.', true);
       });
   });
 
